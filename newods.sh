@@ -1,6 +1,9 @@
 #!/bin/bash
 #chmod +x create.sh
 
+# arrete le script avec des sécurités
+set -euo pipefail
+
 # affiche le menu de sélection d'une liste d'options passées en argument
 # $1 titre, $2 options
 input_select() {
@@ -23,6 +26,7 @@ input_select() {
     done
   }
 
+  set +e
   while true; do
     draw_menu
 
@@ -46,6 +50,7 @@ input_select() {
     (( selected >= ${#OPTIONS[@]} )) && selected=0
   done
 
+  set -e
   menu_selected=$selected
   # option selectionnée efface le menu
   clear
@@ -59,7 +64,7 @@ create_ficher() {
     return 1
   else
     # sinon on le crée
-    touch $1
+    touch -- $1
     return 0
   fi
 }
@@ -71,13 +76,19 @@ create_dossier() {
     return 1
   else
     # sinon on le crée
-    mkdir $1
+    mkdir -- $1
     return 0
   fi
 }
 
 # demande le nom du projet à l'utilisateur
 read -p "Quelle est le nom de la première pages: " PAGES_NAME
+
+# arrete le script si le nom est invalide (les / et .. ne sont pas autorisés et le nom ne peut pas être vide)
+if [[ "$PAGES_NAME" == *"/"* || "$PAGES_NAME" == *".."* || "$PAGES_NAME" == *" "* || -z "$PAGES_NAME" ]]; then
+  echo "❌ Nom invalide. Le nom ne doit pas contenir de '/' ou de '..' et ne peut pas être vide et ne doit pas contenir d'espace."
+  exit 1
+fi
 
 
 # demande si le projet a une page ou plusieurs pages
@@ -125,9 +136,15 @@ fi
 
 
 if [ "$selectedGit" -eq 0 ]; then
-  git init
-  git add .
-  git commit -m "Initial commit"
+  # verifie si git est installé
+  # en cas eurreur on envoie le message a la poubelle et change de canal l'eurreur pour ne pas l'afficher a l'utilisateur
+  if command -v git >/dev/null 2>&1; then
+    git init
+    git add .
+    git commit -m "Initial commit"
+  else
+    echo "❌  Git n'est pas installé. Le dépôt Git n'a pas été créé."
+  fi
 fi
 
 echo "✅ Projet créé avec succès !"

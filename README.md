@@ -30,7 +30,7 @@ puis choisier le nom de la première page (sans extension)
 
 puis choisissez si c'est un projet une page ou plusieurs pages
 
-puis choisissez si vous voulez initialiser un dépôt git local
+puis choisissez si vous voulez initialiser un dépôt git local (ce qui fera automatiquement un commit initial)
 
 et voila la structure de base de votre projet ODS est générée dans le répertoire courant.
 
